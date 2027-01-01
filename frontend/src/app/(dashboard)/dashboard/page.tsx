@@ -2,6 +2,7 @@ import DashTop from "@/components/dashboard/dashtop";
 import RecentlyAppliedJobs from "@/components/dashboard/recentjobs";
 import AnalysisPieChart from "@/components/dashboard/piechart";
 import StatusBarChart from "@/components/dashboard/barchart";
+import DashboardUnavailable from "@/components/dashboard/dashboard-unavailable";
 import { api } from "@/lib/api";
 import { currentUser } from "@clerk/nextjs/server";
 
@@ -10,7 +11,13 @@ export default async function DashboardPage() {
 
   if (!user) return null;
 
-  const jobs = await api.getJobsByUser(user.id);
+  let jobs;
+  try {
+    jobs = await api.getJobsByUser(user.id);
+  } catch (error) {
+    console.error("Failed to load dashboard jobs:", error);
+    return <DashboardUnavailable />;
+  }
 
   return (
     <div className="space-y-6">
