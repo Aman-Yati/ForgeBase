@@ -13,9 +13,14 @@ export default async function DashboardPage() {
 
   let jobs;
   try {
+    await api.syncUser(
+      user.id,
+      user.emailAddresses[0]?.emailAddress ?? "",
+      user.fullName ?? ""
+    );
     jobs = await api.getJobsByUser(user.id);
   } catch (error) {
-    console.error("Failed to load dashboard jobs:", error);
+    console.error("Failed to sync dashboard user or load jobs:", error);
     return <DashboardUnavailable />;
   }
 
