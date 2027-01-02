@@ -4,23 +4,23 @@ import { RefreshCw } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
-const MAX_AUTOMATIC_RETRIES = 36;
-const RETRY_DELAY_MS = 5000;
+const INITIAL_RETRY_DELAY_MS = 5000;
+const MAX_RETRY_DELAY_MS = 60_000;
 
 export default function DashboardUnavailable() {
   const router = useRouter();
   const [attempts, setAttempts] = useState(0);
+  const retryDelay =
+    INITIAL_RETRY_DELAY_MS * 2 ** Math.min(attempts, 4);
 
   useEffect(() => {
-    if (attempts >= MAX_AUTOMATIC_RETRIES) return;
-
     const timer = window.setTimeout(() => {
       setAttempts((current) => current + 1);
       router.refresh();
-    }, RETRY_DELAY_MS);
+    }, Math.min(retryDelay, MAX_RETRY_DELAY_MS));
 
     return () => window.clearTimeout(timer);
-  }, [attempts, router]);
+  }, [attempts, retryDelay, router]);
 
   function retryNow() {
     setAttempts((current) => current + 1);
@@ -34,8 +34,8 @@ export default function DashboardUnavailable() {
           Dashboard data is temporarily unavailable
         </h1>
         <p className="mt-2 text-sm text-zinc-400">
-          The service may be starting after a period of inactivity. We’ll retry
-          automatically, or you can try again now.
+          The service may be starting after a period of inactivity. We’ll keep
+          checking automatically, or you can try again now.
         </p>
       </div>
       <button
@@ -47,9 +47,7 @@ export default function DashboardUnavailable() {
         Try again
       </button>
       <p className="text-xs text-zinc-500" aria-live="polite">
-        {attempts < MAX_AUTOMATIC_RETRIES
-          ? `Checking again automatically (${attempts}/${MAX_AUTOMATIC_RETRIES})`
-          : "Automatic retries stopped. Try again when the service is available."}
+        {`Checking again automatically (attempt ${attempts + 1})`}
       </p>
     </section>
   );
