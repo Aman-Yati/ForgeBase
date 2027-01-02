@@ -79,6 +79,11 @@ async function handleSubmit(formData: FormData) {
     );
 
     setTimeout(() => onClose(), 900);
+  } catch (submitError) {
+    console.error("Failed to submit job form:", submitError);
+    setError(
+      "The save could not be confirmed. Refresh the page, then check your jobs before trying again."
+    );
   } finally {
     setIsPending(false);
   }
@@ -167,9 +172,16 @@ async function handleSubmit(formData: FormData) {
                   )}
 
                   {error && (
-                    <p className="mb-4 rounded-lg border border-red-500/30 bg-red-900/20 px-4 py-2 text-sm text-red-400">
-                      {error}
-                    </p>
+                    <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-red-500/30 bg-red-900/20 px-4 py-2">
+                      <p className="text-sm text-red-400">{error}</p>
+                      <button
+                        type="button"
+                        onClick={() => window.location.reload()}
+                        className="text-sm font-medium text-red-300 underline underline-offset-2 hover:text-white"
+                      >
+                        Refresh page
+                      </button>
+                    </div>
                   )}
 
                   {success && (
